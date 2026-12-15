@@ -92,16 +92,6 @@ main, .foot { position: relative; z-index: 1; }
 .steps h3 { margin-top: 20px; }
 .steps p { margin-top: 6px; color: var(--muted); }
 
-/* Om */
-.about .wrap { position: relative; }
-.about .text { width: min(54%, 700px); }
-.big { font-size: 1.375rem; font-weight: 500; margin: 28px 0 14px; }
-.facts { margin-top: 24px; }
-.facts div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; padding-block: 12px; border-top: 1px solid var(--line); }
-dt { font-weight: 600; }
-/* Samma mittpunkt som ringen: data-x="0.46" är 73 % av skärmens bredd */
-.portrait { position: absolute; top: 50%; left: calc(50% + 23vw); width: min(15vw, 230px); aspect-ratio: 4 / 5; transform: translate(-50%, -50%); display: grid; place-items: center; text-align: center; }
-
 /* Kontakt */
 .contact .text { width: min(50%, 620px); }
 form { display: grid; gap: 18px; margin-top: 36px; }
@@ -137,10 +127,8 @@ address { font-style: normal; line-height: 2.4; }
   .scene { align-items: end; min-height: 118svh; padding-block: 46svh 22svh; }
   .pause { position: static; margin-top: 12px; min-height: 52px; font-size: 1rem; }
   .scene.first { min-height: calc(100svh - 126px); padding-block: 34svh 72px; }
-  .scene .text, .scene.right .text, .about .text, .contact .text { width: 100%; margin-left: 0; }
-  .scene.about { padding-block: 96px; }
+  .scene .text, .scene.right .text, .contact .text { width: 100%; margin-left: 0; }
   .scene.contact { padding-block: 50svh 96px; }
-  .portrait { position: static; transform: none; width: min(60%, 240px); margin-top: 40px; }
   .band { height: 190svh; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .steps li:nth-child(n) { margin-top: 0; }
@@ -148,8 +136,7 @@ address { font-style: normal; line-height: 2.4; }
   .foot-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
-  .facts div, .pair { grid-template-columns: minmax(0, 1fr); }
-  .facts div { gap: 8px; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
   form .btn { justify-self: stretch; }
 }
 @media (max-width: 350px) {

@@ -8,11 +8,13 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const N = innerWidth < 800 ? 9000 : 18000;
   const DUST = Math.floor(N * 0.04);
-  const BLUE = [0.2, 0.46, 1], SKY = [0.5, 0.74, 1], GOLD = [1, 0.66, 0.2], WHITE = [1, 1, 1], RED = [1, 0.2, 0.14];
+  const SKY = [0.5, 0.74, 1], GOLD = [1, 0.66, 0.2], WHITE = [1, 1, 1], RED = [1, 0.2, 0.14];
 
   /* ---------- Hjälpare ---------- */
   const R = Math.random, TAU = Math.PI * 2;
   const pick = (...c) => c[Math.floor(R() * c.length)];
+  // Loggans färger: ljust blåvitt och rött. Alla former använder bara dessa två
+  const cool = () => pick(WHITE, SKY, SKY), warm = () => pick(RED, RED, RED, GOLD);
   const rotZ = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a), p[2]];
   const rotX = (p, a) => [p[0], p[1] * Math.cos(a) - p[2] * Math.sin(a), p[1] * Math.sin(a) + p[2] * Math.cos(a)];
   // Punkt på en låda, oftast längs kanterna så att formen syns tydligt
@@ -31,40 +33,40 @@
         const y = -0.62 + Math.pow(R(), 0.9) * 1.62, a = R() * TAU;
         const r = y > -0.05 ? 0.33 * Math.sqrt(Math.max(0, 1 - Math.pow((y + 0.05) / 1.05, 2))) : 0.33 - 0.12 * Math.pow((-0.05 - y) / 0.57, 2);
         p = [Math.cos(a) * r, y, Math.sin(a) * r];
-        c = y > 0.66 ? pick(GOLD, GOLD, WHITE) : pick(BLUE, BLUE, SKY);
+        c = y > 0.66 ? warm() : cool();
       } else if (k < 0.6) {                            // fönster och band
         const a = R() * TAU;
         if (R() < 0.6) { const r = 0.1 + R() * 0.035; p = [Math.cos(a) * r, 0.3 + Math.sin(a) * r, 0.31]; }
         else p = [Math.cos(a) * 0.335, -0.12 + R() * 0.04, Math.sin(a) * 0.335];
-        c = pick(WHITE, GOLD);
+        c = warm();
       } else if (k < 0.76) {                           // fenor
         const a = Math.floor(R() * 4) * TAU / 4 + 0.4; let u = R(), v = R();
         if (R() < 0.35) u = 1 - R() * 0.06;
         const r = 0.26 + u * 0.36, y = -0.12 - u * 0.42 - v * (0.5 - u * 0.12);
-        p = [Math.cos(a) * r, y, Math.sin(a) * r]; c = pick(GOLD, GOLD, WHITE);
+        p = [Math.cos(a) * r, y, Math.sin(a) * r]; c = warm();
       } else {                                         // låga
         const u = Math.pow(R(), 1.5), a = R() * TAU, r = Math.sqrt(R()) * (0.2 * (1 - u) + 0.05 + u * 0.1);
-        p = [Math.cos(a) * r, -0.66 - u * 0.95, Math.sin(a) * r]; c = u < 0.25 ? WHITE : pick(GOLD, GOLD, BLUE);
+        p = [Math.cos(a) * r, -0.66 - u * 0.95, Math.sin(a) * r]; c = u < 0.25 ? WHITE : warm();
       }
       p[1] += 0.12;
       return [rotZ(p, -Math.PI / 4), c];               // pekar snett uppåt, som pilen i loggan
     },
     plan() {                                           // projektplan i 3D
       const i = Math.floor(R() * 4), b = [[-0.62, 0.66, 0.75], [-0.28, 0.22, 0.85], [0.2, -0.22, 1.05], [0.68, -0.66, 0.62]][i];
-      const c = i === 3 ? pick(GOLD, GOLD, WHITE) : pick(BLUE, BLUE, SKY);
-      if (R() < 0.1) return [[-1 + Math.floor(R() * 6) * 0.4, (R() * 2 - 1) * 0.95, -0.22], BLUE];
+      const c = i === 3 ? warm() : cool();
+      if (R() < 0.1) return [[-1 + Math.floor(R() * 6) * 0.4, (R() * 2 - 1) * 0.95, -0.22], SKY];
       return [rotX(box(b[0], b[1], 0, b[2], 0.27, 0.34, R() < 0.5), 0.18), c];
     },
     satellite() {
       const k = R(); let p, c;
-      if (k < 0.3) { p = box(0, 0, 0, 0.36, 0.5, 0.36, R() < 0.5); c = pick(GOLD, GOLD, WHITE); }
+      if (k < 0.3) { p = box(0, 0, 0, 0.36, 0.5, 0.36, R() < 0.5); c = warm(); }
       else if (k < 0.82) {                             // solpaneler med rutnät
         const s = R() < 0.5 ? -1 : 1; let u = R(), v = R();
         if (R() < 0.65) { if (R() < 0.6) u = Math.round(u * 6) / 6; else v = Math.round(v * 3) / 3; }
-        p = [s * (0.34 + u * 0.8), (v - 0.5) * 0.5, 0]; c = pick(BLUE, BLUE, SKY);
+        p = [s * (0.34 + u * 0.8), (v - 0.5) * 0.5, 0]; c = cool();
       } else if (k < 0.86) { p = [(R() * 2 - 1) * 0.36, (R() - 0.5) * 0.03, 0]; c = WHITE; }
       else if (k < 0.97) { const a = R() * TAU, r = Math.sqrt(R()) * 0.27; p = [Math.cos(a) * r, -0.5 + r * r * -1.6 + 0.08, Math.sin(a) * r]; c = pick(WHITE, SKY); }
-      else { p = [0, 0.25 + R() * 0.4, 0]; c = GOLD; }
+      else { p = [0, 0.25 + R() * 0.4, 0]; c = warm(); }
       return [rotZ(rotX(p, 0.55), 0.5), c];
     },
     gears() {
@@ -76,27 +78,22 @@
       else if (k < 0.74) r = ri + R() * 0.014;                             // hålet i mitten
       else r = ri + Math.sqrt(R()) * (ro * tooth - ri);
       const z = R() < 0.85 ? (R() < 0.5 ? -0.1 : 0.1) : (R() - 0.5) * 0.2;
-      return [rotX([(big ? -0.32 : 0.62) + Math.cos(a) * r, (big ? 0.22 : -0.36) + Math.sin(a) * r, z], -0.2), big ? pick(BLUE, BLUE, SKY) : pick(GOLD, GOLD, WHITE)];
+      return [rotX([(big ? -0.32 : 0.62) + Math.cos(a) * r, (big ? 0.22 : -0.36) + Math.sin(a) * r, z], -0.2), big ? cool() : warm()];
     },
     globe() {
-      const k = R(); let a = R() * TAU, y = R() * 2 - 1, r = 1, c = pick(BLUE, BLUE, SKY);
+      const k = R(); let a = R() * TAU, y = R() * 2 - 1, r = 1, c = cool();
       if (k < 0.3) y = Math.sin((Math.floor(R() * 9) - 4) * 0.34);
       else if (k < 0.55) a = Math.floor(R() * 14) * TAU / 14;
       else if (k < 0.72) {                             // bågar mellan platser
         const j = Math.floor(R() * 9), t = R(), a0 = j * 2.4, a1 = a0 + 1 + (j % 3) * 0.3, y0 = Math.sin(j * 1.7) * 0.6, y1 = Math.cos(j * 2.3) * 0.6;
-        a = a0 + (a1 - a0) * t; y = y0 + (y1 - y0) * t; r = 1 + Math.sin(t * Math.PI) * 0.22; c = pick(GOLD, GOLD, WHITE);
+        a = a0 + (a1 - a0) * t; y = y0 + (y1 - y0) * t; r = 1 + Math.sin(t * Math.PI) * 0.22; c = warm();
       }
       const q = Math.sqrt(Math.max(0, 1 - y * y));
       return [rotZ([Math.cos(a) * q * r, y * r, Math.sin(a) * q * r], 0.35), c];
     },
-    ring() {
-      const a = R() * TAU, g = (R() + R() + R() - 1.5) * 0.2, r = 1 + g;
-      const warm = 0.5 + 0.5 * Math.cos(a - 0.7);
-      return [[Math.cos(a) * r, Math.sin(a) * r, (R() + R() - 1) * 0.2], R() < warm ? pick(GOLD, GOLD, WHITE) : pick(BLUE, BLUE, SKY)];
-    },
     mark() {                                           // loggans symbol
       const p = markPoints[Math.floor(R() * markPoints.length)];
-      return [[(p[0] + R() / 22 - 3.5) / 3.7, -(p[1] + R() / 22 - 3.5) / 3.7, (R() < 0.7 ? (R() < 0.5 ? -1 : 1) : R() * 2 - 1) * 0.12], p[2] ? pick(RED, RED, RED, GOLD) : pick(WHITE, SKY, SKY)];
+      return [[(p[0] + R() / 22 - 3.5) / 3.7, -(p[1] + R() / 22 - 3.5) / 3.7, (R() < 0.7 ? (R() < 0.5 ? -1 : 1) : R() * 2 - 1) * 0.12], p[2] ? warm() : cool()];
     }
   };
 
@@ -151,7 +148,7 @@
   const buffer = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
   const bind = (attr, buf, size) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.vertexAttribPointer(attr, size, gl.FLOAT, false, 0, 0); };
 
-  const dust = Array.from({ length: DUST }, () => [[(R() - 0.5) * 7, (R() - 0.5) * 4, (R() - 0.5) * 2], pick(BLUE, SKY, WHITE, GOLD)]);
+  const dust = Array.from({ length: DUST }, () => [[(R() - 0.5) * 7, (R() - 0.5) * 4, (R() - 0.5) * 2], pick(SKY, SKY, WHITE, RED)]);
   const built = {};
   function build(name) {
     if (built[name]) return built[name];
