@@ -178,7 +178,7 @@
         shape: build(el.dataset.shape), spin: el.dataset.shape === 'globe' ? 1 : 0,
         from: Math.min(mid, top + H * 0.5), to: Math.max(mid, top + r.height - H * 0.5),
         x: narrow ? 0 : num(el, 'x', 0), y: narrow ? num(el, 'my', 0.42) : 0,
-        size: narrow ? Math.min(size * 0.62, aspect * 0.8) : Math.min(size, aspect * 0.46), alpha: num(el, narrow ? 'malpha' : 'alpha', num(el, 'alpha', 1))
+        size: narrow ? Math.min(num(el, 'msize', size * 0.62), aspect * 0.8) : Math.min(size, aspect * 0.46), alpha: num(el, narrow ? 'malpha' : 'alpha', num(el, 'alpha', 1))
       };
     });
   }
@@ -205,16 +205,16 @@
 
   function frame(now) {
     raf = 0;
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    const real = Math.min(0.5, (now - last) / 1000 || 0.016), dt = Math.min(0.05, real); last = now;
     if (!paused) clock += dt;
     const goal = target(), gap = goal - cur;
-    cur = calm.matches ? Math.round(goal) : cur + gap * Math.min(1, dt * 7);
+    cur = calm.matches ? Math.round(goal) : cur + gap * Math.min(1, real * 7);
     if (Math.abs(goal - cur) < 0.0005) cur = calm.matches ? cur : goal;
-    intro = calm.matches ? 0 : Math.max(0, intro - dt / 1.7);
+    intro = calm.matches ? 0 : Math.max(0, intro - real / 1.7);
     mouse[0] += (aim[0] - mouse[0]) * 0.15; mouse[1] += (aim[1] - mouse[1]) * 0.15;
 
     const i = Math.min(stops.length - 2, Math.floor(cur)), A0 = stops[i], B0 = stops[i + 1], t = cur - i, e = ease(t);
-    // I mobilen ligger formuläret över loggan: tona ner den när man scrollar vidare
+    // I mobilen ligger formuläret över raketen: tona ner den när man scrollar vidare
     const fade = W <= 860 && i === stops.length - 2 ? 1 - 0.75 * ease((scrollY + H / 2 - B0.from) / (H * 0.4)) : 1;
     const mix = k => A0[k] + (B0[k] - A0[k]) * e, ang = s => s.spin ? clock * 0.22 : Math.sin(clock * 0.45) * 0.5;
     bind(A.a, A0.shape.pos, 3); bind(A.b, B0.shape.pos, 3); bind(A.ca, A0.shape.col, 3); bind(A.cb, B0.shape.col, 3);
